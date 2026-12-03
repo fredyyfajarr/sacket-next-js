@@ -1,0 +1,350 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Plus, Pencil, Trash2, X } from "lucide-react";
+
+interface PromoItem {
+  id: number;
+  code: string;
+  type: "fixed" | "percentage";
+  value: number;
+  maxUses: number | null;
+  uses: number;
+  expiresAt: string | null;
+  isActive: boolean;
+}
+
+export default function AdminPromosPage() {
+  const [promos, setPromos] = useState<PromoItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState({
+    code: "",
+    type: "percentage" as "fixed" | "percentage",
+    value: "",
+    maxUses: "",
+    expiresAt: "",
+    isActive: true,
+  });
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function reloadPromos() {
+    const res = await fetch("/api/admin/promos");
+    const data = await res.json();
+    if (res.ok) setPromos(data.promos || []);
+    else setError(data.error || "Gagal memuat promo.");
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/promos")
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (!active) return;
+        if (ok) setPromos(data.promos || []);
+        else setError(data.error || "Gagal memuat promo.");
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function openCreate() {
+    setEditingId(null);
+    setForm({
+      code: "",
+      type: "percentage",
+      value: "",
+      maxUses: "",
+      expiresAt: "",
+      isActive: true,
+    });
+    setError("");
+    setModalOpen(true);
+  }
+
+  function openEdit(p: PromoItem) {
+    setEditingId(p.id);
+    setForm({
+      code: p.code,
+      type: p.type,
+      value: String(p.value),
+      maxUses: p.maxUses !== null ? String(p.maxUses) : "",
+      expiresAt: p.expiresAt ? p.expiresAt.slice(0, 16) : "",
+      isActive: p.isActive,
+    });
+    setError("");
+    setModalOpen(true);
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError("");
+    try {
+      const url = editingId
+        ? `/api/admin/promos/${editingId}`
+        : "/api/admin/promos";
+      const method = editingId ? "PATCH" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: form.code,
+          type: form.type,
+          value: Number(form.value),
+          maxUses: form.maxUses ? Number(form.maxUses) : null,
+          expiresAt: form.expiresAt || null,
+          isActive: form.isActive,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Gagal menyimpan promo.");
+        return;
+      }
+      setModalOpen(false);
+      await reloadPromos();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete(id: number, code: string) {
+    if (!confirm(`Hapus kode promo "${code}"?`)) return;
+    const res = await fetch(`/api/admin/promos/${id}`, { method: "DELETE" });
+    if (res.ok) reloadPromos();
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900">
+            Manajemen Kode Promo
+          </h1>
+          <p className="text-sm text-slate-500">
+            CRUD Modul 3 — Kelola voucher diskon tetap (Rp) maupun persentase (%).
+          </p>
+        </div>
+        <button
+          onClick={openCreate}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm cursor-pointer"
+        >
+          <Plus className="w-4 h-4" />
+          Tambah Kode Promo
+        </button>
+      </div>
+
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        {loading ? (
+          <div className="p-10 text-center text-sm text-slate-500">
+            Memuat kode promo...
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+                <tr>
+                  <th className="py-3 px-4">Kode</th>
+                  <th className="py-3 px-4">Tipe</th>
+                  <th className="py-3 px-4">Nilai Diskon</th>
+                  <th className="py-3 px-4">Penggunaan</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {promos.map((p) => (
+                  <tr key={p.id} className="hover:bg-slate-50/70">
+                    <td className="py-3 px-4 font-mono font-bold text-indigo-700">
+                      {p.code}
+                    </td>
+                    <td className="py-3 px-4 capitalize text-slate-600">
+                      {p.type === "percentage" ? "Persentase (%)" : "Nominal (Rp)"}
+                    </td>
+                    <td className="py-3 px-4 font-bold text-slate-900">
+                      {p.type === "percentage"
+                        ? `${p.value}%`
+                        : `Rp ${p.value.toLocaleString("id-ID")}`}
+                    </td>
+                    <td className="py-3 px-4 text-slate-600">
+                      {p.uses} / {p.maxUses ?? "∞"}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
+                          p.isActive
+                            ? "bg-emerald-50 text-emerald-700"
+                            : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        {p.isActive ? "Aktif" : "Nonaktif"}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+                      <button
+                        onClick={() => openEdit(p)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-600 hover:bg-indigo-50 cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(p.id, p.code)}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Hapus
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h2 className="text-lg font-bold text-slate-900">
+                {editingId ? "Edit Kode Promo" : "Tambah Kode Promo"}
+              </h2>
+              <button
+                onClick={() => setModalOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {error && (
+              <div className="p-3 rounded-xl bg-rose-50 text-sm text-rose-700 border border-rose-200">
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Kode Promo
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.code}
+                  onChange={(e) =>
+                    setForm({ ...form, code: e.target.value.toUpperCase() })
+                  }
+                  placeholder="Contoh: HEMAT20"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Tipe Diskon
+                  </label>
+                  <select
+                    value={form.type}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        type: e.target.value as "fixed" | "percentage",
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"
+                  >
+                    <option value="percentage">Persentase (%)</option>
+                    <option value="fixed">Nominal Tetap (Rp)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Nilai
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={1}
+                    value={form.value}
+                    onChange={(e) => setForm({ ...form, value: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Batas Kuota (Opsional)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={form.maxUses}
+                    onChange={(e) =>
+                      setForm({ ...form, maxUses: e.target.value })
+                    }
+                    placeholder="Kosong = tanpa batas"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Kadaluarsa (Opsional)
+                  </label>
+                  <input
+                    type="datetime-local"
+                    value={form.expiresAt}
+                    onChange={(e) =>
+                      setForm({ ...form, expiresAt: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  />
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.isActive}
+                  onChange={(e) =>
+                    setForm({ ...form, isActive: e.target.checked })
+                  }
+                  className="rounded border-slate-300 text-indigo-600"
+                />
+                Aktifkan kode promo ini
+              </label>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer"
+                >
+                  {saving ? "Menyimpan..." : "Simpan"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
