@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Trash2, XCircle } from "lucide-react";
+import { CheckCircle2, Search, Trash2, XCircle } from "lucide-react";
 import Pagination from "@/components/Pagination";
 
 interface OrderRow {
@@ -22,6 +22,7 @@ const PAGE_SIZE = 8;
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -70,9 +71,17 @@ export default function AdminOrdersPage() {
     if (res.ok) reloadOrders();
   }
 
-  const filtered = filterStatus
-    ? orders.filter((o) => o.status === filterStatus)
-    : orders;
+  const filtered = orders.filter((o) => {
+    const matchesStatus = !filterStatus || o.status === filterStatus;
+    const q = search.trim().toLowerCase();
+    const matchesQuery =
+      !q ||
+      o.orderNumber.toLowerCase().includes(q) ||
+      o.customerName.toLowerCase().includes(q) ||
+      o.customerEmail.toLowerCase().includes(q) ||
+      o.event.name.toLowerCase().includes(q);
+    return matchesStatus && matchesQuery;
+  });
 
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
@@ -96,23 +105,38 @@ export default function AdminOrdersPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-zinc-200 p-4 flex flex-wrap gap-2">
-        {["", "paid", "pending", "canceled"].map((st) => (
-          <button
-            key={st || "all"}
-            onClick={() => {
-              setFilterStatus(st);
+      <div className="bg-white rounded-xl border border-zinc-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
               setPage(1);
             }}
-            className={`px-3.5 py-1.5 rounded-md text-xs font-semibold uppercase cursor-pointer transition-colors ${
-              filterStatus === st
-                ? "bg-zinc-950 text-white"
-                : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
-            }`}
-          >
-            {st || "Semua"}
-          </button>
-        ))}
+            placeholder="Cari Order ID, pembeli, atau event..."
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {["", "paid", "pending", "canceled"].map((st) => (
+            <button
+              key={st || "all"}
+              onClick={() => {
+                setFilterStatus(st);
+                setPage(1);
+              }}
+              className={`px-3.5 py-1.5 rounded-md text-xs font-semibold uppercase cursor-pointer transition-colors ${
+                filterStatus === st
+                  ? "bg-zinc-950 text-white"
+                  : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+              }`}
+            >
+              {st || "Semua"}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
