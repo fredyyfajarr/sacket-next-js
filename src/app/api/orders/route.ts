@@ -151,7 +151,7 @@ export async function POST(request: NextRequest) {
       await tx.orderItem.createMany({ data: itemsData });
 
       return createdOrder;
-    });
+    }, { maxWait: 15000, timeout: 30000 });
 
     // Optional Midtrans Snap Token creation when env keys are configured
     let snapToken: string | null = null;

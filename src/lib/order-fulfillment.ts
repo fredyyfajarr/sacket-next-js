@@ -5,7 +5,7 @@ import { prisma } from "./prisma";
 /**
  * Atomically marks a pending order as paid, decrements ticket category stock,
  * increments promo usage (if applicable), and ensures OrderItem E-Tickets exist.
- * Idempotent: safe to call from Payment Simulator, Midtrans Webhook, or Admin confirmation.
+ * Idempotent and tuned for remote cloud PostgreSQL (avoiding P2028 timeouts).
  */
 export async function fulfillOrderPayment(params: {
   orderNumber: string;
@@ -13,95 +13,104 @@ export async function fulfillOrderPayment(params: {
   fallbackCategoryId?: number;
   fallbackQuantity?: number;
 }) {
-  return prisma.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({
-      where: { orderNumber: params.orderNumber },
-      include: { items: true },
-    });
+  const existing = await prisma.order.findUnique({
+    where: { orderNumber: params.orderNumber },
+    include: {
+      event: true,
+      promoCode: true,
+      items: { include: { ticketCategory: true } },
+    },
+  });
 
-    if (!order) {
-      throw new Error("ORDER_NOT_FOUND");
+  if (!existing) {
+    throw new Error("ORDER_NOT_FOUND");
+  }
+
+  if (existing.status === OrderStatus.paid) {
+    return existing;
+  }
+
+  if (
+    existing.status === OrderStatus.canceled ||
+    existing.status === OrderStatus.expired
+  ) {
+    throw new Error("ORDER_INVALID_STATUS");
+  }
+
+  const categoryCounts = new Map<number, number>();
+  if (existing.items.length > 0) {
+    for (const item of existing.items) {
+      categoryCounts.set(
+        item.ticketCategoryId,
+        (categoryCounts.get(item.ticketCategoryId) ?? 0) + item.quantity
+      );
     }
+  } else if (params.fallbackCategoryId && params.fallbackQuantity) {
+    categoryCounts.set(params.fallbackCategoryId, params.fallbackQuantity);
+  }
 
-    if (order.status === OrderStatus.paid) {
-      return tx.order.findUniqueOrThrow({
-        where: { id: order.id },
-        include: {
-          event: true,
-          promoCode: true,
-          items: { include: { ticketCategory: true } },
+  await prisma.$transaction(
+    async (tx) => {
+      const claim = await tx.order.updateMany({
+        where: { id: existing.id, status: OrderStatus.pending },
+        data: {
+          status: OrderStatus.paid,
+          paymentMethod: params.paymentMethod,
+          paidAt: new Date(),
         },
       });
-    }
 
-    if (order.status === OrderStatus.canceled || order.status === OrderStatus.expired) {
-      throw new Error("ORDER_INVALID_STATUS");
-    }
-
-    // Group items by ticketCategoryId to decrement stock accurately
-    const categoryCounts = new Map<number, number>();
-    if (order.items.length > 0) {
-      for (const item of order.items) {
-        categoryCounts.set(
-          item.ticketCategoryId,
-          (categoryCounts.get(item.ticketCategoryId) ?? 0) + item.quantity
-        );
-      }
-    } else if (params.fallbackCategoryId && params.fallbackQuantity) {
-      categoryCounts.set(params.fallbackCategoryId, params.fallbackQuantity);
-    }
-
-    for (const [categoryId, qty] of categoryCounts.entries()) {
-      const category = await tx.ticketCategory.findUnique({
-        where: { id: categoryId },
-      });
-
-      if (!category) {
-        throw new Error("CATEGORY_NOT_FOUND");
-      }
-      if (category.stock < qty) {
-        throw new Error("INSUFFICIENT_STOCK");
+      // Another concurrent webhook/request already claimed this order
+      if (claim.count === 0) {
+        return;
       }
 
-      await tx.ticketCategory.update({
-        where: { id: categoryId },
-        data: { stock: { decrement: qty } },
-      });
+      for (const [categoryId, qty] of categoryCounts.entries()) {
+        const stockUpdate = await tx.ticketCategory.updateMany({
+          where: { id: categoryId, stock: { gte: qty } },
+          data: { stock: { decrement: qty } },
+        });
 
-      if (order.items.length === 0) {
-        const itemsToCreate = Array.from({ length: qty }).map((_, idx) => ({
-          orderId: order.id,
-          ticketCategoryId: categoryId,
-          quantity: 1,
-          price: category.price,
-          uniqueCode: `TCK-${order.id}-${idx + 1}-${crypto
-            .randomBytes(4)
-            .toString("hex")
-            .toUpperCase()}`,
-        }));
-        await tx.orderItem.createMany({ data: itemsToCreate });
+        if (stockUpdate.count === 0) {
+          throw new Error("INSUFFICIENT_STOCK");
+        }
+
+        if (existing.items.length === 0) {
+          const category = await tx.ticketCategory.findUnique({
+            where: { id: categoryId },
+          });
+          if (!category) throw new Error("CATEGORY_NOT_FOUND");
+
+          const itemsToCreate = Array.from({ length: qty }).map((_, idx) => ({
+            orderId: existing.id,
+            ticketCategoryId: categoryId,
+            quantity: 1,
+            price: category.price,
+            uniqueCode: `TCK-${existing.id}-${idx + 1}-${crypto
+              .randomBytes(4)
+              .toString("hex")
+              .toUpperCase()}`,
+          }));
+          await tx.orderItem.createMany({ data: itemsToCreate });
+        }
       }
-    }
 
-    if (order.promoCodeId) {
-      await tx.promoCode.update({
-        where: { id: order.promoCodeId },
-        data: { uses: { increment: 1 } },
-      });
-    }
+      if (existing.promoCodeId) {
+        await tx.promoCode.update({
+          where: { id: existing.promoCodeId },
+          data: { uses: { increment: 1 } },
+        });
+      }
+    },
+    { maxWait: 15000, timeout: 30000 }
+  );
 
-    return tx.order.update({
-      where: { id: order.id },
-      data: {
-        status: OrderStatus.paid,
-        paymentMethod: params.paymentMethod,
-        paidAt: new Date(),
-      },
-      include: {
-        event: true,
-        promoCode: true,
-        items: { include: { ticketCategory: true } },
-      },
-    });
+  return prisma.order.findUniqueOrThrow({
+    where: { id: existing.id },
+    include: {
+      event: true,
+      promoCode: true,
+      items: { include: { ticketCategory: true } },
+    },
   });
 }

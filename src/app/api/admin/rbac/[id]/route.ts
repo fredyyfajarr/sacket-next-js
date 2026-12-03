@@ -60,7 +60,7 @@ export async function PATCH(
           _count: { select: { users: true } },
         },
       });
-    });
+    }, { maxWait: 15000, timeout: 30000 });
 
     return NextResponse.json({ role: updated });
   } catch (err) {
