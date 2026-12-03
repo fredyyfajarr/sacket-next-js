@@ -16,6 +16,11 @@ export async function POST(request: NextRequest) {
     const paymentType = String(payload.payment_type || "midtrans");
     const fraudStatus = String(payload.fraud_status || "");
 
+    // Handle Midtrans Dashboard "Test notification URL" ping
+    if (orderId.startsWith("payment_notif_test")) {
+      return NextResponse.json({ message: "OK", test: true });
+    }
+
     if (!orderId || !transactionStatus || !statusCode || !grossAmount || !signatureKey) {
       return NextResponse.json({ message: "Bad Request" }, { status: 400 });
     }
@@ -38,10 +43,17 @@ export async function POST(request: NextRequest) {
       (transactionStatus === "capture" &&
         !(paymentType === "credit_card" && fraudStatus === "challenge"))
     ) {
-      await fulfillOrderPayment({
-        orderNumber: orderId,
-        paymentMethod: `Midtrans (${paymentType})`,
-      });
+      try {
+        await fulfillOrderPayment({
+          orderNumber: orderId,
+          paymentMethod: `Midtrans (${paymentType})`,
+        });
+      } catch (err) {
+        if (err instanceof Error && err.message === "ORDER_NOT_FOUND") {
+          return NextResponse.json({ message: "Order not found", order_id: orderId }, { status: 200 });
+        }
+        throw err;
+      }
     } else if (
       ["cancel", "expire", "deny", "failure"].includes(transactionStatus)
     ) {
