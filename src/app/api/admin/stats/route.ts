@@ -24,7 +24,7 @@ export async function GET() {
       prisma.order.findMany({
         include: { event: { select: { name: true } } },
         orderBy: { createdAt: "desc" },
-        take: 6,
+        take: 25,
       }),
     ]);
 

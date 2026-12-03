@@ -123,7 +123,7 @@ export default function TicketCheckoutForm({
 
   if (categories.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 text-center text-slate-500">
+      <div className="bg-white rounded-xl border border-zinc-200 p-6 text-center text-sm text-zinc-500">
         Kategori tiket belum tersedia untuk event ini.
       </div>
     );
@@ -132,23 +132,22 @@ export default function TicketCheckoutForm({
   return (
     <form
       onSubmit={handleCheckout}
-      className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5 sticky top-24"
+      className="bg-white rounded-xl border border-zinc-200 p-6 space-y-5 sticky top-24"
     >
-      <div className="flex items-center gap-2 border-b border-slate-100 pb-4">
-        <Ticket className="w-5 h-5 text-indigo-600" />
-        <h2 className="text-lg font-bold text-slate-900">Pesan Tiket</h2>
+      <div className="flex items-center gap-2 border-b border-zinc-100 pb-4">
+        <Ticket className="w-5 h-5 text-orange-600" />
+        <h2 className="text-lg font-bold text-zinc-950">Pesan Tiket</h2>
       </div>
 
       {error && (
-        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700 flex items-center gap-2">
+        <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Kategori Tiket */}
       <div className="space-y-2">
-        <label className="block text-sm font-semibold text-slate-700">
+        <label className="block text-xs font-bold uppercase tracking-wider text-zinc-500">
           Pilih Kategori Tiket
         </label>
         <div className="space-y-2">
@@ -164,21 +163,21 @@ export default function TicketCheckoutForm({
                   setSelectedCatId(cat.id);
                   setQuantity(1);
                 }}
-                className={`w-full text-left p-3.5 rounded-xl border transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`w-full text-left p-3.5 rounded-lg border transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   active
-                    ? "border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600"
-                    : "border-slate-200 hover:border-slate-300"
+                    ? "border-zinc-950 bg-zinc-50 ring-1 ring-zinc-950"
+                    : "border-zinc-200 hover:border-zinc-300"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-sm text-slate-900">
+                  <span className="font-semibold text-sm text-zinc-950">
                     {cat.name}
                   </span>
-                  <span className="font-bold text-sm text-indigo-600">
+                  <span className="font-bold text-sm text-orange-600 tabular-nums whitespace-nowrap">
                     Rp {cat.price.toLocaleString("id-ID")}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-zinc-500 mt-1 tabular-nums">
                   {outOfStock ? "Habis terjual" : `Tersisa ${cat.stock} tiket`}
                 </p>
               </button>
@@ -187,37 +186,35 @@ export default function TicketCheckoutForm({
         </div>
       </div>
 
-      {/* Jumlah Tiket */}
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-700">Jumlah Tiket</span>
-        <div className="inline-flex items-center border border-slate-300 rounded-xl overflow-hidden">
+        <span className="text-sm font-semibold text-zinc-700">Jumlah Tiket</span>
+        <div className="inline-flex items-center border border-zinc-300 rounded-lg overflow-hidden">
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="p-2 hover:bg-slate-100 text-slate-700 cursor-pointer"
+            className="p-2 hover:bg-zinc-100 text-zinc-700 cursor-pointer"
           >
             <Minus className="w-4 h-4" />
           </button>
-          <span className="px-4 text-sm font-bold text-slate-900">{quantity}</span>
+          <span className="px-4 text-sm font-bold text-zinc-950 tabular-nums">
+            {quantity}
+          </span>
           <button
             type="button"
             onClick={() =>
-              setQuantity((q) =>
-                Math.min(10, selectedCat?.stock || 10, q + 1)
-              )
+              setQuantity((q) => Math.min(10, selectedCat?.stock || 10, q + 1))
             }
-            className="p-2 hover:bg-slate-100 text-slate-700 cursor-pointer"
+            className="p-2 hover:bg-zinc-100 text-zinc-700 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Data Pemesan */}
       {user ? (
-        <div className="space-y-3 pt-2 border-t border-slate-100">
+        <div className="space-y-3 pt-3 border-t border-zinc-100">
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
+            <label className="block text-xs font-semibold text-zinc-600 mb-1">
               Nama Pemegang Tiket
             </label>
             <input
@@ -225,11 +222,11 @@ export default function TicketCheckoutForm({
               required
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2 rounded-lg border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-600 mb-1">
+            <label className="block text-xs font-semibold text-zinc-600 mb-1">
               Email Pengiriman E-Ticket
             </label>
             <input
@@ -237,34 +234,32 @@ export default function TicketCheckoutForm({
               required
               value={customerEmail}
               onChange={(e) => setCustomerEmail(e.target.value)}
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2 rounded-lg border border-zinc-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"
             />
           </div>
         </div>
       ) : null}
 
-      {/* Kode Promo */}
-      <div className="space-y-2 pt-2 border-t border-slate-100">
-        <label className="block text-xs font-semibold text-slate-600">
-          Kode Promo (Coba: <code className="text-indigo-600">HEMAT20</code> atau{" "}
-          <code className="text-indigo-600">DISKON50K</code>)
+      <div className="space-y-2 pt-3 border-t border-zinc-100">
+        <label className="block text-xs font-semibold text-zinc-600">
+          Kode Promo (Opsional)
         </label>
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <Tag className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Tag className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={promoInput}
               onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
               placeholder="Masukkan kode..."
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-zinc-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-orange-500"
             />
           </div>
           <button
             type="button"
             onClick={handleValidatePromo}
             disabled={checkingPromo}
-            className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors cursor-pointer"
           >
             {checkingPromo ? "..." : "Pakai"}
           </button>
@@ -272,7 +267,7 @@ export default function TicketCheckoutForm({
         {promoMsg && (
           <p
             className={`text-xs flex items-center gap-1.5 ${
-              promoMsg.ok ? "text-emerald-600" : "text-rose-600"
+              promoMsg.ok ? "text-emerald-700" : "text-rose-600"
             }`}
           >
             {promoMsg.ok ? (
@@ -285,21 +280,20 @@ export default function TicketCheckoutForm({
         )}
       </div>
 
-      {/* Ringkasan Harga */}
-      <div className="bg-slate-50 rounded-xl p-4 space-y-2 text-sm">
-        <div className="flex justify-between text-slate-600">
+      <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-4 space-y-2 text-sm">
+        <div className="flex justify-between text-zinc-600 tabular-nums">
           <span>Subtotal ({quantity} tiket)</span>
           <span>Rp {subtotal.toLocaleString("id-ID")}</span>
         </div>
         {discount > 0 && (
-          <div className="flex justify-between text-emerald-600 font-medium">
+          <div className="flex justify-between text-emerald-700 font-medium tabular-nums">
             <span>Diskon ({appliedPromo?.code})</span>
             <span>- Rp {discount.toLocaleString("id-ID")}</span>
           </div>
         )}
-        <div className="flex justify-between text-base font-bold text-slate-900 pt-2 border-t border-slate-200">
+        <div className="flex justify-between text-base font-bold text-zinc-950 pt-2 border-t border-zinc-200 tabular-nums">
           <span>Total Bayar</span>
-          <span className="text-indigo-600">
+          <span className="text-orange-600">
             Rp {total.toLocaleString("id-ID")}
           </span>
         </div>
@@ -309,14 +303,14 @@ export default function TicketCheckoutForm({
         <button
           type="submit"
           disabled={submitting || !selectedCat || selectedCat.stock < 1}
-          className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors disabled:opacity-60 cursor-pointer"
+          className="w-full py-3 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-semibold text-sm transition-colors disabled:opacity-60 cursor-pointer"
         >
           {submitting ? "Membuat Pesanan..." : "Lanjut ke Pembayaran"}
         </button>
       ) : (
         <Link
           href="/login"
-          className="block w-full text-center py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-colors"
+          className="block w-full text-center py-3 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white font-semibold text-sm transition-colors"
         >
           Masuk untuk Memesan Tiket
         </Link>

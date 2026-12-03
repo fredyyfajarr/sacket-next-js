@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Plus, Save, ShieldCheck, Trash2, X, CheckCircle2 } from "lucide-react";
+import Pagination from "@/components/Pagination";
 
 interface PermissionItem {
   id: number;
@@ -21,10 +22,13 @@ interface RoleItem {
   _count: { users: number };
 }
 
+const PAGE_SIZE = 6;
+
 export default function AdminRbacPage() {
   const [roles, setRoles] = useState<RoleItem[]>([]);
   const [permissions, setPermissions] = useState<PermissionItem[]>([]);
   const [matrix, setMatrix] = useState<Record<number, number[]>>({});
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [savingRoleId, setSavingRoleId] = useState<number | null>(null);
   const [toast, setToast] = useState("");
@@ -155,21 +159,29 @@ export default function AdminRbacPage() {
     reloadRbac();
   }
 
+  const pagedPermissions = permissions.slice(
+    (page - 1) * PAGE_SIZE,
+    page * PAGE_SIZE
+  );
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 pb-4">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-            <ShieldCheck className="w-7 h-7 text-indigo-600" />
-            Pengelolaan RBAC (Role-Based Access Control)
+          <p className="text-xs font-bold uppercase tracking-widest text-orange-600">
+            Kontrol Akses
+          </p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950 flex items-center gap-2 mt-0.5">
+            <ShieldCheck className="w-6 h-6 text-zinc-950" />
+            Pengelolaan RBAC
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            Kelola Role dan matriks izin akses setiap fitur secara dinamis dan real-time.
+          <p className="text-sm text-zinc-500">
+            Kelola Role dan matriks izin akses setiap fitur secara dinamis.
           </p>
         </div>
         <button
           onClick={() => setModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           Tambah Role Baru
@@ -177,14 +189,14 @@ export default function AdminRbacPage() {
       </div>
 
       {toast && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800 flex items-center gap-2">
+        <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-800 flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>{toast}</span>
         </div>
       )}
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
+        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700">
           {error}
         </div>
       )}
@@ -194,23 +206,26 @@ export default function AdminRbacPage() {
         {roles.map((r) => (
           <div
             key={r.id}
-            className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3"
+            className="bg-white rounded-xl border border-zinc-200 p-5 flex flex-col justify-between gap-3 h-full"
           >
             <div>
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-slate-900">{r.label}</span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-zinc-950 truncate">{r.label}</span>
+                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-600 shrink-0">
                   {r.name}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-1.5">
+              <p className="text-xs text-zinc-500 mt-1.5 line-clamp-2">
                 {r.description || "Role kustom"}
               </p>
             </div>
-            <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-              <span className="text-slate-500">
-                <strong>{r._count.users}</strong> user •{" "}
-                <strong>{(matrix[r.id] || []).length}</strong> izin aktif
+            <div className="flex items-center justify-between pt-3 border-t border-zinc-100 text-xs tabular-nums">
+              <span className="text-zinc-600">
+                <strong className="text-zinc-950">{r._count.users}</strong> user ·{" "}
+                <strong className="text-zinc-950">
+                  {(matrix[r.id] || []).length}
+                </strong>{" "}
+                izin aktif
               </span>
               {!r.isSystem && (
                 <button
@@ -226,117 +241,126 @@ export default function AdminRbacPage() {
         ))}
       </div>
 
-      {/* Permission Matrix Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-slate-100">
-          <h2 className="text-base font-bold text-slate-900">
+      {/* Permission Matrix Table with Pagination */}
+      <div className="bg-white rounded-xl border border-zinc-200 overflow-hidden">
+        <div className="p-5 border-b border-zinc-100">
+          <h2 className="text-base font-bold text-zinc-950">
             Matriks Permission per Role
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Centang hak akses yang diizinkan untuk masing-masing role lalu klik
-            tombol Simpan pada kolom role tersebut.
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Centang hak akses yang diizinkan lalu klik Simpan pada kolom role tersebut.
           </p>
         </div>
 
         {loading ? (
-          <div className="p-10 text-center text-sm text-slate-500">
+          <div className="p-10 text-center text-sm text-zinc-500">
             Memuat matriks RBAC...
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-600">
-                <tr>
-                  <th className="py-3 px-4 min-w-[260px]">
-                    Permission & Modul
-                  </th>
-                  {roles.map((r) => (
-                    <th key={r.id} className="py-3 px-4 text-center min-w-[140px]">
-                      <div className="font-bold text-slate-900">{r.label}</div>
-                      <div className="text-[11px] font-mono text-slate-400 lowercase">
-                        {r.name}
-                      </div>
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left">
+                <thead className="bg-zinc-50 border-b border-zinc-200 text-xs uppercase text-zinc-600">
+                  <tr>
+                    <th className="py-3 px-4 min-w-[260px]">
+                      Permission & Modul
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {permissions.map((perm) => (
-                  <tr key={perm.id} className="hover:bg-slate-50/70">
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">
-                          {perm.module}
-                        </span>
-                        <span className="font-semibold text-slate-900">
-                          {perm.label}
-                        </span>
-                      </div>
-                      <p className="text-xs font-mono text-slate-400 mt-0.5">
-                        {perm.key}
-                      </p>
-                    </td>
-                    {roles.map((r) => {
-                      const checked = (matrix[r.id] || []).includes(perm.id);
-                      const lockedAdminRbac =
-                        r.name === "admin" && perm.key === "rbac.manage";
-                      return (
-                        <td key={r.id} className="py-3 px-4 text-center">
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            disabled={lockedAdminRbac}
-                            onChange={() => togglePermission(r.id, perm.id)}
-                            className="w-4 h-4 rounded border-slate-300 text-indigo-600 cursor-pointer disabled:opacity-50"
-                          />
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot className="bg-slate-50 border-t border-slate-200">
-                <tr>
-                  <td className="py-3 px-4 text-xs font-semibold text-slate-500">
-                    Simpan Perubahan Matriks
-                  </td>
-                  {roles.map((r) => (
-                    <td key={r.id} className="py-3 px-4 text-center">
-                      <button
-                        onClick={() => saveRolePermissions(r)}
-                        disabled={savingRoleId === r.id}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                    {roles.map((r) => (
+                      <th
+                        key={r.id}
+                        className="py-3 px-4 text-center min-w-[140px]"
                       >
-                        <Save className="w-3.5 h-3.5" />
-                        {savingRoleId === r.id ? "..." : "Simpan"}
-                      </button>
-                    </td>
+                        <div className="font-bold text-zinc-950">{r.label}</div>
+                        <div className="text-[11px] font-mono text-zinc-400 lowercase">
+                          {r.name}
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100">
+                  {pagedPermissions.map((perm) => (
+                    <tr key={perm.id} className="hover:bg-zinc-50/70">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-zinc-700">
+                            {perm.module}
+                          </span>
+                          <span className="font-semibold text-zinc-950">
+                            {perm.label}
+                          </span>
+                        </div>
+                        <p className="text-xs font-mono text-zinc-400 mt-0.5">
+                          {perm.key}
+                        </p>
+                      </td>
+                      {roles.map((r) => {
+                        const checked = (matrix[r.id] || []).includes(perm.id);
+                        const lockedAdminRbac =
+                          r.name === "admin" && perm.key === "rbac.manage";
+                        return (
+                          <td key={r.id} className="py-3 px-4 text-center">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={lockedAdminRbac}
+                              onChange={() => togglePermission(r.id, perm.id)}
+                              className="w-4 h-4 rounded border-zinc-300 text-orange-600 cursor-pointer disabled:opacity-50"
+                            />
+                          </td>
+                        );
+                      })}
+                    </tr>
                   ))}
-                </tr>
-              </tfoot>
-            </table>
-          </div>
+                </tbody>
+                <tfoot className="bg-zinc-50 border-t border-zinc-200">
+                  <tr>
+                    <td className="py-3 px-4 text-xs font-semibold text-zinc-500">
+                      Simpan Perubahan Matriks
+                    </td>
+                    {roles.map((r) => (
+                      <td key={r.id} className="py-3 px-4 text-center">
+                        <button
+                          onClick={() => saveRolePermissions(r)}
+                          disabled={savingRoleId === r.id}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                          <Save className="w-3.5 h-3.5" />
+                          {savingRoleId === r.id ? "..." : "Simpan"}
+                        </button>
+                      </td>
+                    ))}
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <Pagination
+              currentPage={page}
+              totalItems={permissions.length}
+              pageSize={PAGE_SIZE}
+              onPageChange={setPage}
+            />
+          </>
         )}
       </div>
 
-      {/* Modal Add Custom Role */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-lg font-bold text-slate-900">
+        <div className="fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl border border-zinc-200 max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
+              <h2 className="text-lg font-bold text-zinc-950">
                 Tambah Role RBAC Baru
               </h2>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-md hover:bg-zinc-100 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleCreateRole} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 mb-1">
                   Kode Role (huruf kecil, misal: event_manager)
                 </label>
                 <input
@@ -347,11 +371,11 @@ export default function AdminRbacPage() {
                     setNewRole({ ...newRole, name: e.target.value })
                   }
                   placeholder="event_manager"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 mb-1">
                   Nama Tampilan (Label)
                 </label>
                 <input
@@ -362,11 +386,11 @@ export default function AdminRbacPage() {
                     setNewRole({ ...newRole, label: e.target.value })
                   }
                   placeholder="Event Manager"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-zinc-700 mb-1">
                   Deskripsi Role
                 </label>
                 <textarea
@@ -375,20 +399,20 @@ export default function AdminRbacPage() {
                   onChange={(e) =>
                     setNewRole({ ...newRole, description: e.target.value })
                   }
-                  className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm"
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-3 border-t border-zinc-100">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium cursor-pointer"
+                  className="px-4 py-2 rounded-lg border border-zinc-300 text-sm font-medium cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold cursor-pointer"
+                  className="px-5 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold cursor-pointer"
                 >
                   Buat Role
                 </button>

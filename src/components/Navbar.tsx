@@ -45,29 +45,24 @@ export default function Navbar({ user }: { user: CurrentUser | null }) {
   }
 
   const navLinkClass = (active: boolean) =>
-    `inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+    `inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
       active
-        ? "bg-indigo-50 text-indigo-700"
-        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+        ? "bg-zinc-900 text-white"
+        : "text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100"
     }`;
 
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-zinc-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm group-hover:shadow transition-shadow">
-                <Ticket className="w-5 h-5" />
+          <div className="flex items-center gap-7">
+            <Link href="/" className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-md bg-orange-600 text-white flex items-center justify-center">
+                <Ticket className="w-4 h-4" />
               </div>
-              <div>
-                <span className="text-lg font-bold tracking-tight text-slate-900">
-                  Sacket
-                </span>
-                <span className="hidden sm:inline-block ml-2 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100">
-                  E-Ticketing
-                </span>
-              </div>
+              <span className="text-lg font-extrabold tracking-tight text-zinc-950">
+                SACKET
+              </span>
             </Link>
 
             <nav className="hidden md:flex items-center gap-1">
@@ -108,18 +103,18 @@ export default function Navbar({ user }: { user: CurrentUser | null }) {
           <div className="hidden md:flex items-center gap-3">
             {user ? (
               <>
-                <div className="text-right pr-2 border-r border-slate-200">
-                  <p className="text-sm font-semibold text-slate-800 leading-tight">
+                <div className="text-right pr-3 border-r border-zinc-200">
+                  <p className="text-sm font-semibold text-zinc-900 leading-tight">
                     {user.name}
                   </p>
-                  <p className="text-xs text-indigo-600 font-medium">
-                    Role: {user.role.label}
+                  <p className="text-[11px] uppercase tracking-wider text-zinc-500 font-medium">
+                    {user.role.label}
                   </p>
                 </div>
                 <button
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   {loggingOut ? "Keluar..." : "Logout"}
@@ -129,14 +124,14 @@ export default function Navbar({ user }: { user: CurrentUser | null }) {
               <>
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-sm font-medium text-zinc-700 hover:bg-zinc-100 transition-colors"
                 >
                   <LogIn className="w-4 h-4" />
                   Masuk
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-semibold bg-zinc-950 text-white hover:bg-zinc-800 transition-colors"
                 >
                   <UserPlus className="w-4 h-4" />
                   Daftar
@@ -147,7 +142,7 @@ export default function Navbar({ user }: { user: CurrentUser | null }) {
 
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+            className="md:hidden p-2 rounded-md text-zinc-600 hover:bg-zinc-100"
             aria-label="Toggle Menu"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -156,11 +151,11 @@ export default function Navbar({ user }: { user: CurrentUser | null }) {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
+        <div className="md:hidden border-t border-zinc-200 bg-white px-4 py-3 space-y-1">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="block px-3 py-2 rounded-md text-sm font-medium text-zinc-700 hover:bg-zinc-100"
           >
             Jelajah Event
           </Link>
@@ -168,7 +163,7 @@ export default function Navbar({ user }: { user: CurrentUser | null }) {
             <Link
               href="/my-tickets"
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
+              className="block px-3 py-2 rounded-md text-sm font-medium text-zinc-700 hover:bg-zinc-100"
             >
               Tiket Saya
             </Link>
@@ -177,7 +172,7 @@ export default function Navbar({ user }: { user: CurrentUser | null }) {
             <Link
               href="/scanner"
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100"
+              className="block px-3 py-2 rounded-md text-sm font-medium text-zinc-700 hover:bg-zinc-100"
             >
               Scanner QR
             </Link>
@@ -186,17 +181,17 @@ export default function Navbar({ user }: { user: CurrentUser | null }) {
             <Link
               href="/admin"
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2 rounded-lg text-sm font-medium text-indigo-700 bg-indigo-50"
+              className="block px-3 py-2 rounded-md text-sm font-medium text-zinc-950 bg-zinc-100"
             >
               Admin Panel
             </Link>
           )}
-          <div className="pt-2 border-t border-slate-100">
+          <div className="pt-2 border-t border-zinc-100">
             {user ? (
               <div className="flex items-center justify-between px-3 py-2">
                 <div>
-                  <p className="text-sm font-semibold text-slate-800">{user.name}</p>
-                  <p className="text-xs text-indigo-600">{user.role.label}</p>
+                  <p className="text-sm font-semibold text-zinc-900">{user.name}</p>
+                  <p className="text-xs text-zinc-500">{user.role.label}</p>
                 </div>
                 <button
                   onClick={handleLogout}
@@ -210,14 +205,14 @@ export default function Navbar({ user }: { user: CurrentUser | null }) {
                 <Link
                   href="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 text-center py-2 rounded-lg border border-slate-300 text-sm font-medium"
+                  className="flex-1 text-center py-2 rounded-md border border-zinc-300 text-sm font-medium"
                 >
                   Masuk
                 </Link>
                 <Link
                   href="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="flex-1 text-center py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold"
+                  className="flex-1 text-center py-2 rounded-md bg-zinc-950 text-white text-sm font-semibold"
                 >
                   Daftar
                 </Link>

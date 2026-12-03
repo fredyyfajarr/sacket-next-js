@@ -79,12 +79,12 @@ export default function AdminSidebar({
   );
 
   return (
-    <aside className="w-full lg:w-64 shrink-0 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm h-fit lg:sticky lg:top-24">
-      <div className="px-3 pb-3 mb-3 border-b border-slate-100">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-          Admin Workspace
+    <aside className="w-full lg:w-64 shrink-0 bg-white rounded-xl border border-zinc-200 p-4 h-fit lg:sticky lg:top-24">
+      <div className="px-3 pb-3 mb-3 border-b border-zinc-100">
+        <p className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+          Panel Pengelola
         </p>
-        <p className="text-sm font-bold text-indigo-600 mt-0.5">{roleLabel}</p>
+        <p className="text-sm font-bold text-orange-600 mt-0.5">{roleLabel}</p>
       </div>
       <nav className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1">
         {visibleItems.map((item) => {
@@ -96,10 +96,10 @@ export default function AdminSidebar({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 active
-                  ? "bg-indigo-600 text-white shadow-sm"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  ? "bg-zinc-950 text-white"
+                  : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950"
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />

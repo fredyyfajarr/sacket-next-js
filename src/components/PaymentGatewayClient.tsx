@@ -8,7 +8,6 @@ import {
   Building2,
   Wallet,
   CheckCircle2,
-  ShieldCheck,
   ExternalLink,
 } from "lucide-react";
 
@@ -121,31 +120,30 @@ export default function PaymentGatewayClient({
   return (
     <div className="space-y-6">
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-700">
+        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-700">
           {error}
         </div>
       )}
 
       {snapToken && midtransClientKey && (
-        <div className="p-5 rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 space-y-3">
+        <div className="p-5 rounded-xl border border-zinc-950 bg-zinc-950 text-white space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 font-bold text-indigo-900">
-              <CreditCard className="w-5 h-5 text-indigo-600" />
+            <div className="flex items-center gap-2 font-bold text-sm">
+              <CreditCard className="w-4 h-4 text-orange-500" />
               Midtrans Snap Payment Gateway
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-600 text-white">
-              Sandbox/Live Aktif
+            <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-600 text-white">
+              Sandbox Aktif
             </span>
           </div>
-          <p className="text-xs text-indigo-800">
-            Integrasi Midtrans aktif. Klik tombol di bawah untuk membuka popup
-            pembayaran resmi Midtrans Snap.
+          <p className="text-xs text-zinc-300">
+            Klik tombol di bawah untuk menyelesaikan pembayaran resmi melalui popup Midtrans Snap.
           </p>
           <button
             type="button"
             disabled={!snapReady}
             onClick={handleMidtransSnap}
-            className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            className="w-full py-2.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <ExternalLink className="w-4 h-4" />
             {snapReady ? "Bayar via Midtrans Snap" : "Memuat Midtrans Snap..."}
@@ -153,21 +151,14 @@ export default function PaymentGatewayClient({
         </div>
       )}
 
-      {/* Built-in Payment Simulator */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5 shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              Pilih Metode Pembayaran
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Mode Pembayaran Instan (Demo / Simulator Terintegrasi)
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Terverifikasi
-          </span>
+      <div className="bg-white rounded-xl border border-zinc-200 p-6 space-y-5">
+        <div className="border-b border-zinc-100 pb-4">
+          <h2 className="text-lg font-bold text-zinc-950">
+            Metode Pembayaran Instan
+          </h2>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Simulator Pembayaran Terintegrasi (konfirmasi otomatis)
+          </p>
         </div>
 
         <div className="space-y-2.5">
@@ -179,35 +170,33 @@ export default function PaymentGatewayClient({
                 key={m.id}
                 type="button"
                 onClick={() => setSelectedMethod(m.id)}
-                className={`w-full flex items-center gap-3.5 p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                className={`w-full flex items-center gap-3.5 p-4 rounded-lg border text-left transition-colors cursor-pointer ${
                   active
-                    ? "border-indigo-600 bg-indigo-50/70 ring-1 ring-indigo-600"
-                    : "border-slate-200 hover:border-slate-300"
+                    ? "border-zinc-950 bg-zinc-50 ring-1 ring-zinc-950"
+                    : "border-zinc-200 hover:border-zinc-300"
                 }`}
               >
                 <div
-                  className={`p-2.5 rounded-lg ${
+                  className={`p-2 rounded-md ${
                     active
-                      ? "bg-indigo-600 text-white"
-                      : "bg-slate-100 text-slate-600"
+                      ? "bg-zinc-950 text-white"
+                      : "bg-zinc-100 text-zinc-600"
                   }`}
                 >
                   <Icon className="w-5 h-5" />
                 </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-sm text-slate-900">{m.id}</p>
-                  <p className="text-xs text-slate-500">{m.label}</p>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-sm text-zinc-950">{m.id}</p>
+                  <p className="text-xs text-zinc-500 truncate">{m.label}</p>
                 </div>
               </button>
             );
           })}
         </div>
 
-        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-600">
-            Total Tagihan
-          </span>
-          <span className="text-xl font-extrabold text-indigo-600">
+        <div className="p-4 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-between">
+          <span className="text-sm font-medium text-zinc-600">Total Tagihan</span>
+          <span className="text-xl font-extrabold text-zinc-950 tabular-nums">
             Rp {totalPrice.toLocaleString("id-ID")}
           </span>
         </div>
@@ -216,9 +205,9 @@ export default function PaymentGatewayClient({
           type="button"
           disabled={paying}
           onClick={handleSimulatorPay}
-          className="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+          className="w-full py-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
         >
-          <CheckCircle2 className="w-5 h-5" />
+          <CheckCircle2 className="w-4 h-4" />
           {paying
             ? "Memverifikasi Pembayaran..."
             : `Bayar Sekarang (${selectedMethod})`}

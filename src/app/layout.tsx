@@ -16,9 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Sacket - Sistem Informasi Pemesanan Tiket Online",
+  title: "Sacket — Sistem Informasi Pemesanan Tiket Online",
   description:
-    "Platform pemesanan tiket konser dan event online dengan pembayaran cepat, E-Ticket QR Code, dan kontrol akses RBAC.",
+    "Platform pemesanan tiket konser dan festival musik dengan E-Ticket QR Code, verifikasi hari-H, dan kontrol akses RBAC.",
 };
 
 export const dynamic = "force-dynamic";
@@ -35,10 +35,10 @@ export default async function RootLayout({
       lang="id"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
+      <body className="min-h-full flex flex-col bg-zinc-50 text-zinc-950">
         <Navbar user={user} />
         <main className="flex-1">{children}</main>
-        <Footer />
+        <Footer user={user} />
       </body>
     </html>
   );

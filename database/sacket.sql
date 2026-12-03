@@ -169,7 +169,7 @@ INSERT INTO users (id, name, email, password_hash, role_id, is_active) VALUES
 (3, 'Fredy Customer', 'user@sacket.test', '$2b$10$hIu..VOqziO172BrjFxvsOoVprxdVwUFaa0ujXwjSa5t0oWSAEfIO', 3, TRUE);
 
 INSERT INTO events (id, name, slug, description, location, start_date, end_date, image, is_featured) VALUES
-(1, 'Jakarta Sonic Fest 2027', 'jakarta-sonic-fest-2027', 'Festival musik lintas genre terbesar di Jakarta dengan 3 panggung spektakuler.', 'GBK Madya Stadium, Jakarta', '2027-02-14 16:00:00', '2027-02-14 23:30:00', '/images/event-1.jpg', TRUE),
+(1, 'Jakarta Sonic Fest (Hari Ini)', 'jakarta-sonic-fest-2027', 'Festival musik lintas genre terbesar di Jakarta dengan 3 panggung spektakuler.', 'GBK Madya Stadium, Jakarta', CURRENT_DATE + TIME '10:00:00', CURRENT_DATE + TIME '23:59:00', '/images/event-1.jpg', TRUE),
 (2, 'Bandung Indie Night Vol. 5', 'bandung-indie-night-vol-5', 'Malam penuh melodi hangat bersama band indie kebanggaan kota kembang.', 'Eldorado Dome, Bandung', '2027-03-06 18:30:00', '2027-03-06 23:00:00', '/images/event-2.jpg', TRUE),
 (3, 'Senja Jazz & Soul Surabaya', 'senja-jazz-soul-surabaya', 'Alunan saksofon, piano akustik, dan vokal soul di tepi kawasan modern Surabaya.', 'Grand City Convention Hall, Surabaya', '2027-03-20 17:00:00', '2027-03-20 22:30:00', '/images/event-3.jpg', TRUE),
 (4, 'Neon Electro Rave Bali', 'neon-electro-rave-bali', 'Pesta musik elektronik tepi pantai dengan deretan DJ internasional.', 'GWK Cultural Park, Bali', '2027-04-10 19:00:00', '2027-04-11 01:00:00', '/images/event-4.jpg', FALSE);

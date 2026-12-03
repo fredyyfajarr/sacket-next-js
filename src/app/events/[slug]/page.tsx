@@ -34,16 +34,15 @@ export default async function EventDetailPage({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <Link
         href="/"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 hover:text-zinc-950 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Kembali ke Daftar Event
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left: Poster & Details */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="rounded-3xl overflow-hidden bg-slate-900 border border-slate-200 shadow-md aspect-[16/10]">
+          <div className="rounded-xl overflow-hidden bg-zinc-950 border border-zinc-200 aspect-[16/10]">
             <img
               src={event.image || "/images/event-1.jpg"}
               alt={event.name}
@@ -51,48 +50,62 @@ export default async function EventDetailPage({
             />
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5 shadow-sm">
+          <div className="bg-white rounded-xl border border-zinc-200 p-6 sm:p-8 space-y-5">
             <div>
-              <h1 className="text-3xl font-extrabold text-slate-900">
+              <p className="text-xs font-bold uppercase tracking-widest text-orange-600 mb-1">
+                Detail Konser
+              </p>
+              <h1 className="text-3xl font-extrabold tracking-tight text-zinc-950">
                 {event.name}
               </h1>
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-slate-600">
-                <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50">
-                  <Calendar className="w-5 h-5 text-indigo-600 shrink-0 mt-0.5" />
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-zinc-600">
+                <div className="flex items-start gap-2.5 p-3.5 rounded-lg bg-zinc-50 border border-zinc-100">
+                  <Calendar className="w-4 h-4 text-orange-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-slate-900">Mulai Acara</p>
-                    <p>{formatDateTimeID(event.startDate)}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                      Mulai Acara
+                    </p>
+                    <p className="font-semibold text-zinc-900 tabular-nums mt-0.5">
+                      {formatDateTimeID(event.startDate)}
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50">
-                  <Clock className="w-5 h-5 text-violet-600 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 p-3.5 rounded-lg bg-zinc-50 border border-zinc-100">
+                  <Clock className="w-4 h-4 text-zinc-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-slate-900">Selesai Acara</p>
-                    <p>{formatDateTimeID(event.endDate)}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                      Selesai Acara
+                    </p>
+                    <p className="font-semibold text-zinc-900 tabular-nums mt-0.5">
+                      {formatDateTimeID(event.endDate)}
+                    </p>
                   </div>
                 </div>
-                <div className="sm:col-span-2 flex items-start gap-2.5 p-3 rounded-xl bg-slate-50">
-                  <MapPin className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+                <div className="sm:col-span-2 flex items-start gap-2.5 p-3.5 rounded-lg bg-zinc-50 border border-zinc-100">
+                  <MapPin className="w-4 h-4 text-zinc-600 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold text-slate-900">Lokasi Venue</p>
-                    <p>{event.location}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                      Lokasi Venue
+                    </p>
+                    <p className="font-semibold text-zinc-900 mt-0.5">
+                      {event.location}
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100">
-              <h2 className="text-lg font-bold text-slate-900 mb-2">
-                Deskripsi Event
+            <div className="pt-4 border-t border-zinc-100">
+              <h2 className="text-base font-bold text-zinc-950 mb-2">
+                Deskripsi Acara
               </h2>
-              <p className="text-slate-600 leading-relaxed whitespace-pre-line">
+              <p className="text-sm text-zinc-600 leading-relaxed whitespace-pre-line">
                 {event.description}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Right: Checkout Box */}
         <div className="lg:col-span-5">
           <TicketCheckoutForm
             eventId={event.id}

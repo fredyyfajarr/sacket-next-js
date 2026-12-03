@@ -1,7 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { OrderStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { formatDateID } from "@/lib/format";
 import { PERMISSION_KEYS, requireApiPermission } from "@/lib/rbac";
+
+function toJakartaYMD(date: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
+}
 
 export async function GET() {
   const auth = await requireApiPermission(PERMISSION_KEYS.SCANNER_ACCESS);
@@ -15,7 +25,7 @@ export async function GET() {
       checkedInBy: { select: { id: true, name: true } },
     },
     orderBy: { checkedInAt: "desc" },
-    take: 15,
+    take: 50,
   });
 
   return NextResponse.json({ recentCheckIns });
@@ -56,6 +66,37 @@ export async function POST(request: NextRequest) {
         {
           status: "error",
           message: `Tiket Belum Lunas! (Status: ${ticket.order.status})`,
+          ticket,
+        },
+        { status: 422 }
+      );
+    }
+
+    // Validasi hari pelaksanaan event (Asia/Jakarta): tiket hanya bisa di-scan saat hari-H event
+    const todayWIB = toJakartaYMD(new Date());
+    const startWIB = toJakartaYMD(ticket.order.event.startDate);
+    const endWIB = toJakartaYMD(ticket.order.event.endDate);
+
+    if (todayWIB < startWIB) {
+      return NextResponse.json(
+        {
+          status: "error",
+          message: `Tiket belum dapat di-scan. Check-in hanya dibuka pada hari pelaksanaan event (${formatDateID(
+            ticket.order.event.startDate
+          )}).`,
+          ticket,
+        },
+        { status: 422 }
+      );
+    }
+
+    if (todayWIB > endWIB) {
+      return NextResponse.json(
+        {
+          status: "error",
+          message: `Event telah berakhir pada ${formatDateID(
+            ticket.order.event.endDate
+          )}. Tiket tidak dapat digunakan lagi.`,
           ticket,
         },
         { status: 422 }

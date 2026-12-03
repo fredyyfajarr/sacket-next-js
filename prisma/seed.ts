@@ -212,16 +212,23 @@ async function main() {
     },
   });
 
-  // 5. Events & Ticket Categories (using local /images/event-1.jpg .. event-11.jpg)
+  // 5. Events & Ticket Categories (Event #1 is TODAY so scanner hari-H can be tested live)
+  const todayWIB = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
   const eventsData = [
     {
-      name: "Jakarta Sonic Fest 2027",
+      name: "Jakarta Sonic Fest (Hari Ini)",
       slug: "jakarta-sonic-fest-2027",
       description:
         "Festival musik lintas genre terbesar di Jakarta yang menghadirkan puluhan musisi papan atas nasional dan internasional dalam 3 panggung spektakuler dengan tata suara kelas dunia.",
       location: "GBK Madya Stadium, Jakarta",
-      startDate: new Date("2027-02-14T16:00:00+07:00"),
-      endDate: new Date("2027-02-14T23:30:00+07:00"),
+      startDate: new Date(`${todayWIB}T10:00:00+07:00`),
+      endDate: new Date(`${todayWIB}T23:59:00+07:00`),
       image: "/images/event-1.jpg",
       isFeatured: true,
       categories: [
@@ -387,11 +394,18 @@ async function main() {
   for (const ev of eventsData) {
     const existing = await prisma.event.findUnique({ where: { slug: ev.slug } });
     if (existing) {
-      const fullEv = await prisma.event.findUnique({
+      const updated = await prisma.event.update({
         where: { id: existing.id },
+        data: {
+          name: ev.name,
+          startDate: ev.startDate,
+          endDate: ev.endDate,
+          image: ev.image,
+          isFeatured: ev.isFeatured,
+        },
         include: { ticketCategories: true },
       });
-      createdEvents.push(fullEv!);
+      createdEvents.push(updated);
       continue;
     }
 
